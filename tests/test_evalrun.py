@@ -7,7 +7,7 @@ from pathlib import Path
 from evalrun.cases import Case, CaseError, load_cases
 from evalrun.cli import main
 from evalrun.runner import StubModel, run_case, run_suite, save_results
-from evalrun.scoring import exact, exact_normalized, get_scorer
+from evalrun.scoring import contains, exact, exact_normalized, get_scorer, prefix
 
 CASE_FILE = """
 [greet]
@@ -55,6 +55,14 @@ class ScoringTest(unittest.TestCase):
 
     def test_normalized_ignores_spacing_and_case(self):
         self.assertTrue(exact_normalized("  Hello \n", "hello"))
+
+    def test_contains_matches_inside_reply(self):
+        self.assertTrue(contains("the answer is hello", "hello"))
+        self.assertFalse(contains("nothing here", "hello"))
+
+    def test_prefix_matches_reply_start(self):
+        self.assertTrue(prefix("hello there", "hello"))
+        self.assertFalse(prefix("well hello", "hello"))
 
     def test_unknown_scorer_mentions_choices(self):
         with self.assertRaises(ValueError) as ctx:
